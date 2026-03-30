@@ -9,7 +9,7 @@
     <style>
         :root {
             --accent: #6366f1;
-            --bg: #0f172a;
+            --bg: #0b0f1a;
             --surface: #1e293b;
             --text: #f8fafc;
         }
@@ -20,182 +20,205 @@
             color: var(--text);
             margin: 0;
             -webkit-tap-highlight-color: transparent;
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(6, 182, 212, 0.1) 0%, transparent 50%);
+            min-height: 100vh;
         }
 
         .glass {
-            background: rgba(30, 41, 59, 0.7);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
         }
 
         .nav-item {
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .nav-item.active {
-            background: var(--accent);
-            box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+            background: linear-gradient(135deg, var(--accent) 0%, #4f46e5 100%);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
             color: white;
+            transform: translateY(-1px);
         }
 
         .timer-card {
-            background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
-            box-shadow: 0 10px 30px -10px rgba(99, 102, 241, 0.5);
+            background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+            box-shadow: 0 20px 40px -12px rgba(79, 70, 229, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timer-glow {
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
         }
 
         .balance-card {
-            transition: transform 0.2s ease;
+            transition: all 0.3s ease;
         }
 
         .balance-card:active {
-            transform: scale(0.97);
+            transform: scale(0.96);
+            filter: brightness(1.1);
         }
 
         .hidden-page { display: none; }
 
-        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .log-item {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
 </head>
 <body>
 
     <!-- App Header -->
-    <header class="pt-10 pb-6 px-6 max-w-xl mx-auto">
+    <header class="pt-12 pb-6 px-6 max-w-xl mx-auto">
         <div class="mb-8">
-            <h1 id="welcome-text" class="text-4xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-l from-indigo-400 to-cyan-400">
+            <h1 id="welcome-text" class="text-4xl font-black tracking-tight text-white">
                 שלום, מיכאל
             </h1>
-            <p class="text-slate-400 text-sm font-medium mt-1">החשבון שלך מעודכן להיום</p>
+            <p class="text-indigo-300/60 text-sm font-semibold mt-1 flex items-center">
+                <span class="w-2 h-2 bg-emerald-400 rounded-full ml-2 animate-pulse"></span>
+                מחובר ומסונכרן
+            </p>
         </div>
 
-        <nav class="flex gap-2 p-1.5 glass rounded-2xl">
-            <button onclick="showPage('time')" id="nav-time" class="nav-item active flex-1 py-2.5 rounded-xl text-sm font-bold">זמן</button>
-            <button onclick="showPage('savings')" id="nav-savings" class="nav-item flex-1 py-2.5 rounded-xl text-sm font-bold text-slate-400">מאזן</button>
-            <button onclick="showPage('settings')" id="nav-settings" class="nav-item flex-1 py-2.5 rounded-xl text-sm font-bold text-slate-400">הגדרות</button>
+        <nav class="flex gap-2 p-1.5 glass rounded-3xl">
+            <button onclick="showPage('time')" id="nav-time" class="nav-item active flex-1 py-3 rounded-2xl text-sm font-extrabold uppercase tracking-tight">זמן</button>
+            <button onclick="showPage('savings')" id="nav-savings" class="nav-item flex-1 py-3 rounded-2xl text-sm font-extrabold text-slate-400">מאזן</button>
+            <button onclick="showPage('settings')" id="nav-settings" class="nav-item flex-1 py-3 rounded-2xl text-sm font-extrabold text-slate-400">הגדרות</button>
         </nav>
     </header>
 
-    <main class="max-w-xl mx-auto px-6 pb-20">
+    <main class="max-w-xl mx-auto px-6 pb-24">
         
         <!-- PAGE: TIME -->
         <section id="page-time" class="space-y-6">
-            <div class="timer-card rounded-[32px] p-8 text-center relative overflow-hidden">
+            <div class="timer-card rounded-[40px] p-10 text-center">
                 <div class="relative z-10">
-                    <span class="text-white/60 text-xs font-bold uppercase tracking-widest">זמן לקצבה הבאה</span>
-                    <h2 class="text-2xl font-black text-white mt-2 mb-8">ספירה לאחור</h2>
+                    <span class="text-indigo-200/50 text-[10px] font-black uppercase tracking-[0.2em]">Live Countdown</span>
+                    <h2 class="text-3xl font-black text-white mt-2 mb-10 tracking-tight">הקצבה הבאה בעוד</h2>
                     
-                    <div class="flex justify-center gap-4 mb-8">
-                        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 min-w-[70px]">
-                            <div class="text-3xl font-black text-white" id="t-hours">124</div>
-                            <div class="text-[10px] text-white/50 font-bold">שעות</div>
+                    <div class="flex justify-center gap-3 mb-10">
+                        <div class="bg-white/10 backdrop-blur-xl rounded-[24px] p-5 min-w-[85px] border border-white/10 shadow-xl">
+                            <div class="text-4xl font-black text-white timer-glow" id="t-hours">124</div>
+                            <div class="text-[9px] text-indigo-200/60 font-bold uppercase mt-1">שעות</div>
                         </div>
-                        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 min-w-[70px]">
-                            <div class="text-3xl font-black text-white" id="t-minutes">17</div>
-                            <div class="text-[10px] text-white/50 font-bold">דקות</div>
+                        <div class="bg-white/10 backdrop-blur-xl rounded-[24px] p-5 min-w-[85px] border border-white/10 shadow-xl">
+                            <div class="text-4xl font-black text-white timer-glow" id="t-minutes">08</div>
+                            <div class="text-[9px] text-indigo-200/60 font-bold uppercase mt-1">דקות</div>
                         </div>
-                        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 min-w-[70px]">
-                            <div class="text-3xl font-black text-white" id="t-seconds">10</div>
-                            <div class="text-[10px] text-white/50 font-bold">שניות</div>
+                        <div class="bg-white/10 backdrop-blur-xl rounded-[24px] p-5 min-w-[85px] border border-white/10 shadow-xl">
+                            <div class="text-4xl font-black text-white timer-glow" id="t-seconds">05</div>
+                            <div class="text-[9px] text-indigo-200/60 font-bold uppercase mt-1">שניות</div>
                         </div>
                     </div>
 
-                    <div class="bg-black/20 rounded-2xl p-4 inline-block px-8">
-                        <p class="text-white text-sm">
-                            עוד <span id="days-count" class="font-black text-xl text-cyan-300">5</span> ימים 
-                            ו-<span id="hours-count" class="font-black text-xl text-cyan-300">4</span> שעות 
-                        </p>
+                    <div class="bg-black/30 backdrop-blur-md rounded-2xl py-3 px-6 inline-flex items-center gap-2 border border-white/5 shadow-inner">
+                        <span class="text-indigo-300 text-xs font-bold">נותרו עוד</span>
+                        <span id="days-count" class="font-black text-xl text-white">5</span>
+                        <span class="text-indigo-300 text-xs font-bold">ימים</span>
                     </div>
                 </div>
-                <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-16 -mt-16"></div>
-                <div class="absolute bottom-0 left-0 w-24 h-24 bg-black/10 rounded-full -ml-12 -mb-12"></div>
+                <div class="absolute top-0 right-0 w-48 h-48 bg-white/5 rounded-full -mr-24 -mt-24 blur-3xl opacity-50"></div>
+                <div class="absolute bottom-0 left-0 w-48 h-48 bg-indigo-400/10 rounded-full -ml-24 -mb-24 blur-3xl opacity-50"></div>
+            </div>
+
+            <!-- New: Action Log -->
+            <div class="glass rounded-[32px] p-6">
+                <h3 class="text-sm font-bold text-slate-400 mb-4 px-2">פעולות אחרונות</h3>
+                <div id="action-log" class="space-y-2 max-h-40 overflow-y-auto pr-2 no-scrollbar">
+                    <div class="text-xs text-slate-500 italic p-4 text-center">אין פעולות להצגה</div>
+                </div>
             </div>
         </section>
 
         <!-- PAGE: SAVINGS -->
         <section id="page-savings" class="hidden-page space-y-6">
-            <div class="glass rounded-[32px] p-6">
-                <div class="flex items-center justify-between mb-6">
-                    <h3 class="text-lg font-bold">התיק שלי</h3>
+            <div class="glass rounded-[40px] p-8">
+                <div class="flex items-center justify-between mb-8 px-2">
+                    <h3 class="text-xl font-black text-white">ניהול נכסים</h3>
+                    <span class="text-[10px] bg-indigo-500/20 text-indigo-300 px-3 py-1 rounded-full font-bold">מעודכן</span>
                 </div>
                 
                 <div class="space-y-4">
-                    <div class="balance-card glass p-4 rounded-2xl flex justify-between items-center border-l-4 border-rose-500">
+                    <div class="balance-card glass p-5 rounded-3xl flex justify-between items-center border-r-4 border-rose-500">
                         <div class="flex items-center gap-4">
-                            <div class="w-10 h-10 rounded-xl bg-rose-500/20 flex items-center justify-center text-rose-500">🛍️</div>
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-rose-600 flex items-center justify-center shadow-lg shadow-rose-500/30">🛍️</div>
                             <div>
-                                <div class="text-xs text-slate-400 font-bold">בזבוזים</div>
-                                <div class="text-xl font-black text-rose-100"><span id="val-spending">0</span> ₪</div>
+                                <div class="text-[10px] text-slate-400 font-black uppercase">בזבוזים</div>
+                                <div class="text-2xl font-black text-white"><span id="val-spending">0</span><span class="text-sm text-slate-500 mr-1">₪</span></div>
                             </div>
                         </div>
                     </div>
                     
-                    <div class="balance-card glass p-4 rounded-2xl flex justify-between items-center border-l-4 border-emerald-500">
+                    <div class="balance-card glass p-5 rounded-3xl flex justify-between items-center border-r-4 border-emerald-500">
                         <div class="flex items-center gap-4">
-                            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-500">🚀</div>
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/30">🚀</div>
                             <div>
-                                <div class="text-xs text-slate-400 font-bold">השקעה</div>
-                                <div class="text-xl font-black text-emerald-100"><span id="val-investment">0</span> ₪</div>
+                                <div class="text-[10px] text-slate-400 font-black uppercase">השקעה</div>
+                                <div class="text-2xl font-black text-white"><span id="val-investment">0</span><span class="text-sm text-slate-500 mr-1">₪</span></div>
                             </div>
                         </div>
                     </div>
                     
-                    <div class="balance-card glass p-4 rounded-2xl flex justify-between items-center border-l-4 border-indigo-500">
+                    <div class="balance-card glass p-5 rounded-3xl flex justify-between items-center border-r-4 border-indigo-500">
                         <div class="flex items-center gap-4">
-                            <div class="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center text-indigo-500">🏦</div>
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">🏦</div>
                             <div>
-                                <div class="text-xs text-slate-400 font-bold">חיסכון</div>
-                                <div class="text-xl font-black text-indigo-100"><span id="val-savings">0</span> ₪</div>
+                                <div class="text-[10px] text-slate-400 font-black uppercase">חיסכון</div>
+                                <div class="text-2xl font-black text-white"><span id="val-savings">0</span><span class="text-sm text-slate-500 mr-1">₪</span></div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="balance-card glass p-4 rounded-2xl flex justify-between items-center border-l-4 border-amber-400 bg-amber-400/5">
+                    <div class="balance-card glass p-5 rounded-3xl flex justify-between items-center border-r-4 border-amber-400 bg-amber-400/5">
                         <div class="flex items-center gap-4">
-                            <div class="w-10 h-10 rounded-xl bg-amber-400/20 flex items-center justify-center text-amber-400">🎁</div>
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-500 flex items-center justify-center shadow-lg shadow-amber-500/30">🎁</div>
                             <div>
-                                <div class="text-xs text-slate-400 font-bold">תרומה</div>
-                                <div class="text-xl font-black text-amber-100"><span id="val-donation">0</span> ₪</div>
+                                <div class="text-[10px] text-slate-400 font-black uppercase">תרומה</div>
+                                <div class="text-2xl font-black text-white"><span id="val-donation">0</span><span class="text-sm text-slate-500 mr-1">₪</span></div>
                             </div>
                         </div>
-                        <button onclick="makeDonation()" class="bg-amber-400 text-amber-950 text-[10px] font-black px-3 py-1.5 rounded-lg active:scale-95 transition">תרום 10₪</button>
+                        <button onclick="makeEqualDonation()" class="bg-amber-400 text-amber-950 text-xs font-black px-4 py-2.5 rounded-xl active:scale-90 transition-all">תרום 10₪</button>
                     </div>
                 </div>
             </div>
 
-            <div class="glass rounded-[32px] p-8 text-center">
-                <h3 class="text-xl font-black mb-1">חלוקת קצבה</h3>
-                <div class="flex flex-col gap-3 mt-4">
-                    <div class="flex gap-3">
-                        <button onclick="distribute(10, 10, 10)" class="flex-1 glass py-4 rounded-2xl font-bold text-sm">10 / 10 / 10</button>
-                        <button onclick="distribute(5, 20, 5)" class="flex-1 glass py-4 rounded-2xl font-bold text-sm">פוקוס השקעה</button>
+            <div class="glass rounded-[40px] p-10 text-center border-t-2 border-indigo-500/20">
+                <h3 class="text-2xl font-black text-white mb-6">הוספת קצבה</h3>
+                <div class="flex flex-col gap-4">
+                    <div class="flex gap-4">
+                        <button onclick="distribute(10, 10, 10, 'חלוקה שווה')" class="flex-1 glass py-5 rounded-3xl font-black text-sm hover:bg-white/5 active:scale-95">10 / 10 / 10</button>
+                        <button onclick="distribute(5, 20, 5, 'מיקוד השקעה')" class="flex-1 glass py-5 rounded-3xl font-black text-sm hover:bg-white/5 active:scale-95">השקעה++</button>
                     </div>
-                    <button onclick="customDistribute()" class="w-full bg-indigo-600 text-white py-4 rounded-2xl font-black shadow-lg shadow-indigo-500/20">חלוקה מותאמת אישית</button>
+                    <button onclick="customDistribute()" class="w-full bg-indigo-600 text-white py-5 rounded-3xl font-black shadow-xl active:scale-95 transition-all">התאמה אישית</button>
                 </div>
             </div>
         </section>
 
         <!-- PAGE: SETTINGS -->
         <section id="page-settings" class="hidden-page space-y-6">
-            <div class="glass rounded-[32px] p-8">
-                <h3 class="text-xl font-black mb-8">הגדרות</h3>
-                <div class="space-y-8">
+            <div class="glass rounded-[40px] p-8">
+                <h3 class="text-2xl font-black text-white mb-10">הגדרות</h3>
+                <div class="space-y-10">
                     <div>
-                        <label class="block text-xs font-black text-slate-500 uppercase mb-4 tracking-widest">נראות</label>
-                        <div class="flex gap-4">
-                            <button onclick="setTheme('default')" class="w-12 h-12 rounded-full bg-indigo-500 ring-4 ring-slate-800 border-2 border-white/20"></button>
-                            <button onclick="setTheme('emerald')" class="w-12 h-12 rounded-full bg-emerald-500 ring-4 ring-slate-800 border-2 border-white/20"></button>
-                            <button onclick="setTheme('rose')" class="w-12 h-12 rounded-full bg-rose-500 ring-4 ring-slate-800 border-2 border-white/20"></button>
+                        <label class="block text-[10px] font-black text-slate-500 uppercase mb-6 tracking-widest">שינוי שם</label>
+                        <div class="flex gap-3">
+                            <input type="text" id="name-input" class="flex-1 bg-slate-800/40 border border-white/5 p-5 rounded-2xl outline-none text-white font-bold" placeholder="מיכאל">
+                            <button onclick="updateName()" class="bg-indigo-600 px-8 rounded-2xl font-black text-sm active:scale-95">שמור</button>
                         </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-black text-slate-500 uppercase mb-4 tracking-widest">שם משתמש</label>
-                        <div class="flex gap-2">
-                            <input type="text" id="name-input" class="flex-1 bg-slate-800/50 border border-white/10 p-4 rounded-2xl outline-none text-white font-bold" placeholder="עדכן שם...">
-                            <button onclick="updateName()" class="bg-indigo-600 px-6 rounded-2xl font-bold">שמור</button>
-                        </div>
-                    </div>
-                    <div class="pt-6 border-t border-white/5">
-                        <button onclick="resetData()" class="w-full text-rose-400 font-bold p-4 rounded-2xl bg-rose-500/5 border border-rose-500/20">איפוס נתונים</button>
+                    <div class="pt-8 border-t border-white/5">
+                        <button onclick="resetData()" class="w-full text-rose-400 font-black p-5 rounded-2xl bg-rose-500/5 border border-rose-500/10">איפוס נתונים</button>
                     </div>
                 </div>
             </div>
@@ -203,38 +226,39 @@
     </main>
 
     <!-- Modal -->
-    <div id="custom-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-6 z-50">
-        <div class="glass rounded-[40px] p-8 w-full max-w-sm">
-            <h3 class="text-2xl font-black mb-6">חלוקה חופשית</h3>
+    <div id="custom-modal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-xl hidden items-center justify-center p-6 z-50">
+        <div class="glass rounded-[48px] p-10 w-full max-w-sm">
+            <h3 class="text-2xl font-black text-white mb-8 text-center">חלוקה חופשית (30₪)</h3>
             <div class="space-y-4">
-                <input type="number" id="dist-spend" placeholder="בזבוז (₪)" class="w-full p-4 bg-slate-800/50 rounded-2xl border border-white/5 font-bold outline-none text-white">
-                <input type="number" id="dist-invest" placeholder="השקעה (₪)" class="w-full p-4 bg-slate-800/50 rounded-2xl border border-white/5 font-bold outline-none text-white">
-                <input type="number" id="dist-save" placeholder="חיסכון (₪)" class="w-full p-4 bg-slate-800/50 rounded-2xl border border-white/5 font-bold outline-none text-white">
+                <input type="number" id="dist-spend" placeholder="בזבוז (₪)" class="w-full p-5 bg-slate-900/50 rounded-2xl border border-white/5 font-black text-white">
+                <input type="number" id="dist-invest" placeholder="השקעה (₪)" class="w-full p-5 bg-slate-900/50 rounded-2xl border border-white/5 font-black text-white">
+                <input type="number" id="dist-save" placeholder="חיסכון (₪)" class="w-full p-5 bg-slate-900/50 rounded-2xl border border-white/5 font-black text-white">
             </div>
-            <button onclick="confirmCustomDistribute()" class="w-full bg-indigo-600 py-4 rounded-2xl mt-8 font-black shadow-xl">אישור</button>
+            <button onclick="confirmCustomDistribute()" class="w-full bg-indigo-600 py-5 rounded-3xl mt-10 font-black shadow-xl">בצע חלוקה</button>
             <button onclick="closeModal()" class="w-full py-4 text-slate-500 font-bold mt-2">ביטול</button>
         </div>
     </div>
 
     <script>
-        // Initial state with your specific time request
+        const INITIAL_REMAINING = (124 * 3600) + (8 * 60) + 5; // Updated to 124:08:05
+
         let state = {
             name: "מיכאל",
-            theme: "default",
             balances: { spending: 0, investment: 0, savings: 0, donation: 0 },
-            // Set initial remaining seconds based on 124h 17m 10s
-            remainingSeconds: (124 * 3600) + (17 * 60) + 10,
-            lastTick: Date.now()
+            remainingSeconds: INITIAL_REMAINING,
+            lastTick: Date.now(),
+            history: []
         };
 
-        const saved = localStorage.getItem('pocket_money_pro_v1');
-        if (saved) {
-            const parsed = JSON.parse(saved);
-            state = {...state, ...parsed};
-            // Calculate time passed since last visit
-            const elapsed = Math.floor((Date.now() - state.lastTick) / 1000);
-            state.remainingSeconds = Math.max(0, state.remainingSeconds - elapsed);
-            state.lastTick = Date.now();
+        function loadState() {
+            const saved = localStorage.getItem('pocket_money_pro_v2');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                state = {...state, ...parsed};
+                const elapsedSeconds = Math.floor((Date.now() - state.lastTick) / 1000);
+                state.remainingSeconds = Math.max(0, state.remainingSeconds - elapsedSeconds);
+                state.lastTick = Date.now();
+            }
         }
 
         function showPage(id) {
@@ -245,20 +269,16 @@
                 b.classList.add('text-slate-400');
             });
             const activeBtn = document.getElementById('nav-' + id);
-            if(activeBtn) {
-                activeBtn.classList.add('active', 'text-white');
-                activeBtn.classList.remove('text-slate-400');
-            }
+            if(activeBtn) activeBtn.classList.add('active', 'text-white');
         }
 
         function tick() {
             if (state.remainingSeconds > 0) {
                 state.remainingSeconds--;
-                state.lastTick = Date.now();
-                updateTimerUI();
-                // Save every second might be heavy, but small enough for localStorage
-                localStorage.setItem('pocket_money_pro_v1', JSON.stringify(state));
             }
+            state.lastTick = Date.now();
+            updateTimerUI();
+            localStorage.setItem('pocket_money_pro_v2', JSON.stringify(state));
         }
 
         function updateTimerUI() {
@@ -266,31 +286,50 @@
             const h = Math.floor(sTotal / 3600);
             const m = Math.floor((sTotal % 3600) / 60);
             const s = sTotal % 60;
-
             const days = Math.floor(h / 24);
-            const hoursRem = h % 24;
 
             document.getElementById('t-hours').innerText = h.toString().padStart(2, '0');
             document.getElementById('t-minutes').innerText = m.toString().padStart(2, '0');
             document.getElementById('t-seconds').innerText = s.toString().padStart(2, '0');
-            
             document.getElementById('days-count').innerText = days;
-            document.getElementById('hours-count').innerText = hoursRem;
+        }
+
+        function addLog(text) {
+            state.history.unshift({ text, time: new Date().toLocaleTimeString('he-IL', {hour:'2-digit', minute:'2-digit'}) });
+            if (state.history.length > 10) state.history.pop();
+            updateLogUI();
+        }
+
+        function updateLogUI() {
+            const logContainer = document.getElementById('action-log');
+            if (state.history.length === 0) {
+                logContainer.innerHTML = '<div class="text-xs text-slate-500 italic p-4 text-center">אין פעולות להצגה</div>';
+                return;
+            }
+            logContainer.innerHTML = state.history.map(item => `
+                <div class="log-item flex justify-between items-center bg-white/5 p-3 rounded-xl border border-white/5 text-[11px]">
+                    <span class="text-slate-200 font-bold">${item.text}</span>
+                    <span class="text-slate-500">${item.time}</span>
+                </div>
+            `).join('');
         }
 
         function updateUI() {
-            document.getElementById('val-spending').innerText = state.balances.spending;
-            document.getElementById('val-investment').innerText = state.balances.investment;
-            document.getElementById('val-savings').innerText = state.balances.savings;
-            document.getElementById('val-donation').innerText = state.balances.donation || 0;
+            const format = (val) => Number.isInteger(val) ? val : val.toFixed(1);
+            document.getElementById('val-spending').innerText = format(state.balances.spending);
+            document.getElementById('val-investment').innerText = format(state.balances.investment);
+            document.getElementById('val-savings').innerText = format(state.balances.savings);
+            document.getElementById('val-donation').innerText = format(state.balances.donation || 0);
             document.getElementById('welcome-text').innerText = "שלום, " + state.name;
             updateTimerUI();
+            updateLogUI();
         }
 
-        function distribute(s, i, sa) {
+        function distribute(s, i, sa, typeName) {
             state.balances.spending += s;
             state.balances.investment += i;
             state.balances.savings += sa;
+            addLog(`קבלת קצבה: ${typeName}`);
             save();
             showPage('savings');
         }
@@ -299,55 +338,56 @@
         function closeModal() { document.getElementById('custom-modal').style.display = 'none'; }
 
         function confirmCustomDistribute() {
-            const s = parseInt(document.getElementById('dist-spend').value) || 0;
-            const i = parseInt(document.getElementById('dist-invest').value) || 0;
-            const sa = parseInt(document.getElementById('dist-save').value) || 0;
-            if (s + i + sa !== 30) return alert("חייב להיות סה\"כ 30 שקלים");
-            distribute(s, i, sa);
+            const s = parseFloat(document.getElementById('dist-spend').value) || 0;
+            const i = parseFloat(document.getElementById('dist-invest').value) || 0;
+            const sa = parseFloat(document.getElementById('dist-save').value) || 0;
+            if (Math.abs((s + i + sa) - 30) > 0.01) return alert("סה\"כ חייב להיות 30₪");
+            distribute(s, i, sa, 'חלוקה מותאמת');
             closeModal();
         }
 
-        function makeDonation() {
-            if (state.balances.spending >= 10) {
-                state.balances.spending -= 10;
+        function makeEqualDonation() {
+            const split = 10 / 3;
+            if (state.balances.spending >= split && state.balances.investment >= split && state.balances.savings >= split) {
+                state.balances.spending -= split;
+                state.balances.investment -= split;
+                state.balances.savings -= split;
                 state.balances.donation = (state.balances.donation || 0) + 10;
+                addLog('בוצעה תרומה של 10₪');
                 save();
             } else {
-                alert("אין מספיק כסף בבזבוזים");
+                alert("אין מספיק יתרה בכל הקטגוריות");
             }
-        }
-
-        function setTheme(t) {
-            const root = document.documentElement;
-            if(t === 'emerald') root.style.setProperty('--accent', '#10b981');
-            else if(t === 'rose') root.style.setProperty('--accent', '#f43f5e');
-            else root.style.setProperty('--accent', '#6366f1');
-            state.theme = t;
-            save();
         }
 
         function updateName() {
             const n = document.getElementById('name-input').value;
-            if (n.trim()) { state.name = n; save(); document.getElementById('name-input').value = ""; }
+            if (n.trim()) { 
+                state.name = n; 
+                addLog(`שם עודכן ל-${n}`);
+                save(); 
+                document.getElementById('name-input').value = ""; 
+            }
         }
 
         function save() {
             state.lastTick = Date.now();
-            localStorage.setItem('pocket_money_pro_v1', JSON.stringify(state));
+            localStorage.setItem('pocket_money_pro_v2', JSON.stringify(state));
             updateUI();
         }
 
         function resetData() {
             if(confirm("לאפס הכל?")) {
                 state.balances = {spending:0, investment:0, savings:0, donation:0};
-                state.remainingSeconds = (124 * 3600) + (17 * 60) + 10;
+                state.remainingSeconds = INITIAL_REMAINING;
+                state.history = [];
                 save();
             }
         }
 
         window.onload = () => {
+            loadState();
             updateUI();
-            setTheme(state.theme);
             setInterval(tick, 1000);
         };
     </script>
