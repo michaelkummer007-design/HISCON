@@ -75,6 +75,10 @@
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        /* Hide scrollbar */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body>
@@ -132,7 +136,7 @@
                 <div class="absolute bottom-0 left-0 w-48 h-48 bg-indigo-400/10 rounded-full -ml-24 -mb-24 blur-3xl opacity-50"></div>
             </div>
 
-            <!-- New: Action Log -->
+            <!-- Action Log -->
             <div class="glass rounded-[32px] p-6">
                 <h3 class="text-sm font-bold text-slate-400 mb-4 px-2">פעולות אחרונות</h3>
                 <div id="action-log" class="space-y-2 max-h-40 overflow-y-auto pr-2 no-scrollbar">
@@ -210,13 +214,51 @@
             <div class="glass rounded-[40px] p-8">
                 <h3 class="text-2xl font-black text-white mb-10">הגדרות</h3>
                 <div class="space-y-10">
+                    <!-- Name Update -->
                     <div>
-                        <label class="block text-[10px] font-black text-slate-500 uppercase mb-6 tracking-widest">שינוי שם</label>
+                        <label class="block text-[10px] font-black text-slate-500 uppercase mb-4 tracking-widest px-2">שינוי שם</label>
                         <div class="flex gap-3">
                             <input type="text" id="name-input" class="flex-1 bg-slate-800/40 border border-white/5 p-5 rounded-2xl outline-none text-white font-bold" placeholder="מיכאל">
                             <button onclick="updateName()" class="bg-indigo-600 px-8 rounded-2xl font-black text-sm active:scale-95">שמור</button>
                         </div>
                     </div>
+
+                    <!-- Manual Balance Update -->
+                    <div class="pt-8 border-t border-white/5">
+                        <label class="block text-[10px] font-black text-slate-500 uppercase mb-4 tracking-widest px-2">עדכון יתרות ידני (₪)</label>
+                        <div class="grid grid-cols-2 gap-3 mb-4">
+                            <div>
+                                <span class="text-[9px] text-slate-500 mr-2">בזבוזים</span>
+                                <input type="number" id="edit-spending" class="w-full bg-slate-800/40 border border-white/5 p-4 rounded-2xl text-white font-bold" placeholder="0">
+                            </div>
+                            <div>
+                                <span class="text-[9px] text-slate-500 mr-2">השקעה</span>
+                                <input type="number" id="edit-investment" class="w-full bg-slate-800/40 border border-white/5 p-4 rounded-2xl text-white font-bold" placeholder="0">
+                            </div>
+                            <div>
+                                <span class="text-[9px] text-slate-500 mr-2">חיסכון</span>
+                                <input type="number" id="edit-savings" class="w-full bg-slate-800/40 border border-white/5 p-4 rounded-2xl text-white font-bold" placeholder="0">
+                            </div>
+                            <div>
+                                <span class="text-[9px] text-slate-500 mr-2">תרומה</span>
+                                <input type="number" id="edit-donation" class="w-full bg-slate-800/40 border border-white/5 p-4 rounded-2xl text-white font-bold" placeholder="0">
+                            </div>
+                        </div>
+                        <button onclick="updateBalancesManually()" class="w-full bg-indigo-600/20 text-indigo-300 py-4 rounded-2xl font-black text-sm active:scale-95 transition-all border border-indigo-500/30">עדכן יתרות</button>
+                    </div>
+
+                    <!-- Timer Update -->
+                    <div class="pt-8 border-t border-white/5">
+                        <label class="block text-[10px] font-black text-slate-500 uppercase mb-4 tracking-widest px-2">עדכון טיימר</label>
+                        <div class="grid grid-cols-3 gap-2 mb-4">
+                            <input type="number" id="time-h" class="bg-slate-800/40 border border-white/5 p-4 rounded-2xl text-center text-white font-bold" placeholder="שעות" value="124">
+                            <input type="number" id="time-m" class="bg-slate-800/40 border border-white/5 p-4 rounded-2xl text-center text-white font-bold" placeholder="דקות" value="8">
+                            <input type="number" id="time-s" class="bg-slate-800/40 border border-white/5 p-4 rounded-2xl text-center text-white font-bold" placeholder="שניות" value="5">
+                        </div>
+                        <button onclick="updateTimerManually()" class="w-full bg-slate-700/50 text-white py-4 rounded-2xl font-black text-sm active:scale-95 transition-all border border-white/5">עדכן זמן</button>
+                    </div>
+
+                    <!-- Reset -->
                     <div class="pt-8 border-t border-white/5">
                         <button onclick="resetData()" class="w-full text-rose-400 font-black p-5 rounded-2xl bg-rose-500/5 border border-rose-500/10">איפוס נתונים</button>
                     </div>
@@ -240,12 +282,12 @@
     </div>
 
     <script>
-        const INITIAL_REMAINING = (124 * 3600) + (8 * 60) + 5; // Updated to 124:08:05
+        const DEFAULT_REMAINING = (124 * 3600) + (8 * 60) + 5;
 
         let state = {
             name: "מיכאל",
             balances: { spending: 0, investment: 0, savings: 0, donation: 0 },
-            remainingSeconds: INITIAL_REMAINING,
+            remainingSeconds: DEFAULT_REMAINING,
             lastTick: Date.now(),
             history: []
         };
@@ -259,17 +301,34 @@
                 state.remainingSeconds = Math.max(0, state.remainingSeconds - elapsedSeconds);
                 state.lastTick = Date.now();
             }
+            fillSettingsInputs();
+        }
+
+        function fillSettingsInputs() {
+            document.getElementById('edit-spending').value = state.balances.spending;
+            document.getElementById('edit-investment').value = state.balances.investment;
+            document.getElementById('edit-savings').value = state.balances.savings;
+            document.getElementById('edit-donation').value = state.balances.donation || 0;
+            
+            const sTotal = state.remainingSeconds;
+            document.getElementById('time-h').value = Math.floor(sTotal / 3600);
+            document.getElementById('time-m').value = Math.floor((sTotal % 3600) / 60);
+            document.getElementById('time-s').value = sTotal % 60;
         }
 
         function showPage(id) {
             document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden-page'));
-            document.getElementById('page-' + id).classList.remove('hidden-page');
+            const targetPage = document.getElementById('page-' + id);
+            if (targetPage) targetPage.classList.remove('hidden-page');
+            
             document.querySelectorAll('nav button').forEach(b => {
                 b.classList.remove('active', 'text-white');
                 b.classList.add('text-slate-400');
             });
             const activeBtn = document.getElementById('nav-' + id);
             if(activeBtn) activeBtn.classList.add('active', 'text-white');
+
+            if(id === 'settings') fillSettingsInputs();
         }
 
         function tick() {
@@ -294,6 +353,28 @@
             document.getElementById('days-count').innerText = days;
         }
 
+        function updateTimerManually() {
+            const h = parseInt(document.getElementById('time-h').value) || 0;
+            const m = parseInt(document.getElementById('time-m').value) || 0;
+            const s = parseInt(document.getElementById('time-s').value) || 0;
+            
+            state.remainingSeconds = (h * 3600) + (m * 60) + s;
+            addLog(`זמן עודכן ל-${h}:${m}:${s}`);
+            save();
+            showPage('time');
+        }
+
+        function updateBalancesManually() {
+            state.balances.spending = parseFloat(document.getElementById('edit-spending').value) || 0;
+            state.balances.investment = parseFloat(document.getElementById('edit-investment').value) || 0;
+            state.balances.savings = parseFloat(document.getElementById('edit-savings').value) || 0;
+            state.balances.donation = parseFloat(document.getElementById('edit-donation').value) || 0;
+            
+            addLog('יתרות עודכנו ידנית');
+            save();
+            showPage('savings');
+        }
+
         function addLog(text) {
             state.history.unshift({ text, time: new Date().toLocaleTimeString('he-IL', {hour:'2-digit', minute:'2-digit'}) });
             if (state.history.length > 10) state.history.pop();
@@ -302,6 +383,7 @@
 
         function updateLogUI() {
             const logContainer = document.getElementById('action-log');
+            if (!logContainer) return;
             if (state.history.length === 0) {
                 logContainer.innerHTML = '<div class="text-xs text-slate-500 italic p-4 text-center">אין פעולות להצגה</div>';
                 return;
@@ -316,11 +398,11 @@
 
         function updateUI() {
             const format = (val) => Number.isInteger(val) ? val : val.toFixed(1);
-            document.getElementById('val-spending').innerText = format(state.balances.spending);
-            document.getElementById('val-investment').innerText = format(state.balances.investment);
-            document.getElementById('val-savings').innerText = format(state.balances.savings);
-            document.getElementById('val-donation').innerText = format(state.balances.donation || 0);
-            document.getElementById('welcome-text').innerText = "שלום, " + state.name;
+            if(document.getElementById('val-spending')) document.getElementById('val-spending').innerText = format(state.balances.spending);
+            if(document.getElementById('val-investment')) document.getElementById('val-investment').innerText = format(state.balances.investment);
+            if(document.getElementById('val-savings')) document.getElementById('val-savings').innerText = format(state.balances.savings);
+            if(document.getElementById('val-donation')) document.getElementById('val-donation').innerText = format(state.balances.donation || 0);
+            if(document.getElementById('welcome-text')) document.getElementById('welcome-text').innerText = "שלום, " + state.name;
             updateTimerUI();
             updateLogUI();
         }
@@ -379,7 +461,7 @@
         function resetData() {
             if(confirm("לאפס הכל?")) {
                 state.balances = {spending:0, investment:0, savings:0, donation:0};
-                state.remainingSeconds = INITIAL_REMAINING;
+                state.remainingSeconds = DEFAULT_REMAINING;
                 state.history = [];
                 save();
             }
